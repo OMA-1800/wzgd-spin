@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin the wheel promo</title>
+<meta name="claude:search" content="A neon sunset prize wheel for a shop counter. Customers who bought enough today tap Spin on a colourful roulette to win a freebie, and a list beside the wheel shows every prize with its chance in percent. Prizes, chances, daily stock and a log of winners can be edited and reviewed. Also called spin to win, prize roulette or raffle wheel.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WZGD Spin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14081f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14081f;--card:#1f0f33e6;--ink:#fff3fb;--mute:#d6b8e0;--line:#ffffff26;--red:#ff2e88;--blue:#19e3d1;--sun:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) linear-gradient(180deg,#2a0b4a 0%,#7a1a6e 38%,#ff4f7b 68%,#ff9a3d 100%) fixed;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.palms{position:fixed;inset:auto 0 0 0;height:42vh;width:100%;pointer-events:none;z-index:0}
+header,main{position:relative;z-index:1}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 20px;background:#0d0418cc;border-bottom:3px solid var(--red)}
+header h1{font-size:clamp(30px,5vw,52px);flex:1 1 240px;color:#fff;text-shadow:0 0 8px var(--red),0 0 22px var(--red),3px 3px 0 var(--sun)}
+header h1 small{display:block;font:600 15px Rubik,sans-serif;color:var(--blue);text-shadow:0 0 8px #19e3d199;letter-spacing:0}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:2px solid #ffffff55;border-radius:999px;padding:8px 16px;font:600 16px Rubik,sans-serif;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{background:var(--red);border-color:var(--red);box-shadow:0 0 14px var(--red)}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:12px 20px;font-weight:800;min-height:48px;cursor:pointer}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+input,select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px}
+input[type=color]{padding:4px;width:52px;flex:none}
+label{display:block;font-weight:600;font-size:15px;color:var(--mute)}
+label input,label select{margin-top:4px;color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.view[hidden]{display:none}
+#play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){#play{grid-template-columns:minmax(0,1fr)}}
+.wheel{position:relative;width:min(100%,72vh,640px);aspect-ratio:1;margin:0 auto}
+.wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 18px #0004)}
+#rotor{transform-origin:200px 200px;transition:transform 5s cubic-bezier(.12,.7,.08,1)}
+.wheel .pointer{position:absolute;left:50%;top:-4%;width:13%;height:auto;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 3px 3px #0005)}
+#hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid var(--blue);background:var(--red);color:#fff;font:400 clamp(20px,3.6vw,32px) Anton,Impact,sans-serif;cursor:pointer;box-shadow:0 0 18px var(--red),0 0 6px var(--blue) inset}
+#hub:disabled{background:#777;cursor:default}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 6px 0 #0002}
+.card h2{font-size:26px;margin-bottom:14px}
+.stack2{display:grid;gap:12px}
+#rule{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--red);color:#fff;font:400 clamp(20px,2.6vw,26px)/1.15 Anton,Impact,sans-serif;box-shadow:0 0 16px #ff2e8888}
+#odds{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#odds li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+#odds .dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 8px currentColor}
+#odds .nm{font-weight:600}
+#odds .pc{font:400 24px Anton,Impact,sans-serif;color:var(--blue)}
+#odds .tr{grid-column:2/-1;height:6px;border-radius:3px;background:var(--line)}
+#odds .tr i{display:block;height:100%;border-radius:3px}
+#odds .st{grid-column:2/-1;font-size:13px;color:var(--mute);margin-top:-2px}
+#odds li.out{opacity:.45}
+#msg{min-height:1.5em;font-weight:600;margin:6px 0 0}
+#recent{list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--line)}
+#recent li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+#recent li b{color:var(--red)}
+.muted{color:var(--mute);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.row>*{flex:1 1 160px}
+.prow{display:grid;grid-template-columns:52px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow .info{grid-column:2/-1;font-size:14px;color:var(--mute);margin-top:-4px}
+@media(max-width:700px){.prow{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)}.prow .nm{grid-column:2/-1}.prow .wl{grid-column:1/3}.prow .del{grid-column:1/-1}.prow .info{grid-column:1/-1}}
+.del{background:transparent;border:2px solid var(--red);color:var(--red);border-radius:12px;min-height:48px;padding:0 14px;font-weight:700;cursor:pointer}
+.bars{display:grid;gap:8px;margin:10px 0 18px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:6px;background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.overlay{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:20}
+.overlay[hidden]{display:none}
+.modal{background:var(--card);border-radius:26px;padding:30px 26px;max-width:480px;width:100%;text-align:center}
+#winName{font-size:clamp(32px,7vw,52px);color:var(--red);margin:10px 0 6px;overflow-wrap:anywhere}
+.modal .row{justify-content:center;margin-top:20px}
+.modal .row>*{flex:0 1 auto}
+#status{margin:0 0 12px;font-weight:600}
+#status:empty{display:none}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){#rotor{transition:none}.conf{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg class="palms" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="600" cy="330" r="150" fill="#ffd23f" opacity=".55"/>
+  <g fill="#1a0526">
+    <rect x="0" y="360" width="1200" height="40"/>
+    <path d="M90 400 C100 300 112 220 140 140 L148 142 C124 222 114 300 106 400Z"/>
+    <path d="M144 140c-40-20-90-10-120 20 40-10 80-8 118-6zM144 140c30-35 80-45 120-30-40 5-80 18-116 34zM144 140c-10-40 10-80 40-100-10 35-20 65-36 102zM144 140c40 0 80 25 95 60-30-25-60-40-97-56zM144 140c-45 10-75 45-80 85 20-35 45-60 82-82z"/>
+    <path d="M1080 400 C1072 310 1062 240 1040 170 L1032 172 C1050 242 1060 310 1064 400Z"/>
+    <path d="M1036 170c40-22 92-14 124 14-42-8-82-4-120 0zM1036 170c-28-36-78-48-120-34 40 6 80 20 116 38zM1036 170c8-40-12-80-42-100 12 35 22 64 38 102zM1036 170c-40 2-80 28-94 64 30-26 60-42 96-60zM1036 170c44 12 72 48 76 88-18-36-42-62-78-86z"/>
+    <path d="M960 400 C956 340 950 300 936 260 L930 262 C942 302 948 340 948 400Z"/>
+    <path d="M933 260c28-16 64-10 86 10-30-6-56-4-84 0zM933 260c-20-26-56-34-86-24 28 4 56 14 82 28zM933 260c6-28-8-56-30-70 8 24 16 46 28 72zM933 260c-30 6-52 30-56 58 14-24 32-42 58-56z"/>
+  </g>
+</svg>
+<header>
+  <h1>WZGD GLOBAL<small id="shopName">Spin &amp; Win</small></h1>
+  <nav>
+    <button id="tPlay" aria-current="true">Roulette</button>
+    <button id="tLog">Record</button>
+    <button id="tSetup">Settings</button>
+  </nav>
+</header>
+<main>
+  <p id="status">Connecting…</p>
+
+  <section id="play" class="view">
+    <div class="wheel">
+      <svg class="pointer" viewBox="0 0 40 46" aria-hidden="true"><path d="M2 2h36L20 44z" fill="#19e3d1" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 400 400" role="img" aria-label="Prize wheel"><g id="rotor"></g></svg>
+      <button id="hub" disabled>Spin</button>
+    </div>
+    <div class="card">
+      <p id="rule"></p>
+      <h2>Prizes</h2>
+      <ul id="odds"></ul>
+      <p id="msg" aria-live="polite"></p>
+      <ul id="recent"></ul>
+    </div>
+  </section>
+
+  <section id="log" class="view card" hidden>
+    <div class="row">
+      <h2 style="flex:2 1 220px">Winners log</h2>
+      <label>Date<input id="day" type="date"></label>
+      <button id="copy" class="btn ghost" style="flex:0 1 auto">Copy (CSV)</button>
+    </div>
+    <p id="logSum" class="muted"></p>
+    <div id="bars" class="bars"></div>
+    <table class="stack"><thead><tr><th>Time</th><th>Prize</th></tr></thead><tbody id="logBody"></tbody></table>
+  </section>
+
+  <section id="setup" class="view" hidden>
+    <div class="card" style="margin-bottom:20px">
+      <h2>Promo</h2>
+      <div class="row">
+        <label>Promo name<input id="fShop"></label>
+        <label>Minimum purchase (₱)<input id="fMin" type="number" inputmode="decimal" min="1"></label>
+        <label>Settings PIN (optional)<input id="fPin" type="password" inputmode="numeric" autocomplete="off" placeholder="no PIN"></label>
+      </div>
+      <p><button id="saveCfg" class="btn red">Save</button> <span id="cfgMsg" class="muted"></span></p>
+    </div>
+    <div class="card">
+      <h2>Prizes</h2>
+      <p class="muted" style="margin-top:0">A higher "Chance" means the prize comes up more often. "Stock/day" is how many can be won each day; leave it blank for no limit. When a prize runs out it leaves the wheel until tomorrow. Every change saves right away.</p>
+      <div id="plist"></div>
+      <p><button id="addP" class="btn">+ Add a prize</button></p>
+    </div>
+  </section>
+</main>
+
+<div id="winBox" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winName">
+    <div class="muted" id="winFor">You won!</div>
+    <p class="big" id="winName"></p>
+    <div id="winNote" class="muted"></div>
+    <div class="row"><button id="winOk" class="btn red">OK</button></div>
+  </div>
+</div>
+
+<div id="pinBox" class="overlay" hidden>
+  <form class="modal" id="pinForm">
+    <h2 style="font-size:26px">Settings</h2>
+    <label style="margin-top:14px">Enter PIN<input id="pinIn" type="password" inputmode="numeric" autocomplete="off"></label>
+    <p id="pinMsg" class="muted"></p>
+    <div class="row"><button type="button" id="pinNo" class="btn ghost">Back</button><button class="btn red">Open</button></div>
+  </form>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH');
+const dstr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const today = () => dstr(new Date());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const COLORS = ['#ff2e88','#19e3d1','#ff8a3d','#7b2ff7','#ffd23f','#1f8bff','#ff4f5e','#2fd67b'];
+const col = (c, i = 0) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : COLORS[i % COLORS.length];
+const txtCol = c => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r*299 + g*587 + b*114) / 1000 > 150 ? '#141414' : '#fff'; };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SAMPLE = [
+  {id:'p1',name:'Sticker',color:'#19e3d1',weight:30,stock:''},
+  {id:'p2',name:'Keychain',color:'#7b2ff7',weight:25,stock:''},
+  {id:'p3',name:'10% off next purchase',color:'#ff8a3d',weight:20,stock:''},
+  {id:'p4',name:'Free back print',color:'#1f8bff',weight:10,stock:5},
+  {id:'p5',name:'Tote bag',color:'#ffd23f',weight:10,stock:5},
+  {id:'p6',name:'Free T-shirt',color:'#ff2e88',weight:5,stock:2}
+];
+
+let cfg = {shop:'Spin & Win', min:500, mode:'one', pin:''};
+let prizes = [], spinsToday = [], logRows = [], curDay = today(), logDay = today();
+let left = 0, rot = 0, spinning = false, pending = false, cust = '', amtVal = 0;
+let store = null, view = 'play', unlocked = false, wheelItems = [];
+
+const status = t => { $('status').textContent = t || ''; };
+const msg = t => { $('msg').textContent = t || ''; };
+const fail = e => { console.error(e); status('Something went wrong saving or loading. Please try again.'); };
+
+/* ---------- storage: shared db when available, else this browser only ---------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('sw_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('sw_' + k, JSON.stringify(v)); } catch {} }
+};
+function localStore() {
+  let all = LS.get('spins', []);
+  return {
+    init() {
+      cfg = {...cfg, ...LS.get('cfg', {})};
+      prizes = LS.get('prizes', SAMPLE);
+      this.sub(); this.watchDay(logDay); refresh();
+    },
+    sub() { curDay = today(); spinsToday = all.filter(s => s.date === curDay); },
+    saveCfg(c) { LS.set('cfg', c); cfg = c; refresh(); },
+    savePrize(p) { const i = prizes.findIndex(x => x.id === p.id); i < 0 ? prizes.push(p) : prizes[i] = p; LS.set('prizes', prizes); refresh(); },
+    delPrize(id) { prizes = prizes.filter(x => x.id !== id); LS.set('prizes', prizes); refresh(); },
+    addSpin(s) { all.push(s); LS.set('spins', all); this.sub(); if (logDay === s.date) this.watchDay(logDay); refresh(); },
+    watchDay(day) { logRows = all.filter(s => s.date === day); renderLog(); }
+  };
+}
+function dbStore(db) {
+  let unT = null, unL = null, gotData = false;
+  const timer = setTimeout(() => { if (!gotData) status('Slow connection… still waiting for data.'); }, 10000);
+  const ok = () => { if (!gotData) { gotData = true; clearTimeout(timer); status(''); } };
+  const stop = u => { if (typeof u === 'function') u(); };
+  return {
+    init() {
+      db.doc('config/main').onSnapshot(s => { if (s.exists) cfg = {...cfg, ...s.data()}; refresh(); }, fail);
+      db.collection('prizes').onSnapshot(s => { prizes = s.docs.map(x => ({...x.data(), id: x.id})); ok(); refresh(); }, fail);
+      this.sub(); this.watchDay(logDay);
+    },
+    sub() {
+      stop(unT); curDay = today();
+      unT = db.collection('spins').where('date', '==', curDay).onSnapshot(s => { spinsToday = s.docs.map(x => x.data()); ok(); refresh(); }, fail);
+    },
+    saveCfg(c) { cfg = c; refresh(); return db.doc('config/main').set(c).catch(fail); },
+    savePrize(p) { const {id, ...r} = p; return db.doc('prizes/' + id).set(r).catch(fail); },
+    delPrize(id) { return db.doc('prizes/' + id).delete().catch(fail); },
+    addSpin(s) { return db.doc('spins/' + s.id).set(s).catch(fail); },
+    watchDay(day) {
+      stop(unL);
+      unL = db.collection('spins').where('date', '==', day).onSnapshot(s => { logRows = s.docs.map(x => x.data()); renderLog(); }, fail);
+    }
+  };
+}
+
+/* ---------- wheel ---------- */
+const remaining = p => (p.stock === '' || p.stock == null) ? Infinity : Math.max(0, Number(p.stock) - spinsToday.filter(s => s.prizeId === p.id).length);
+function drawWheel() {
+  wheelItems = prizes.filter(p => remaining(p) > 0 && Number(p.weight) > 0);
+  const n = wheelItems.length, g = $('rotor');
+  if (!n) {
+    g.innerHTML = '<circle cx="200" cy="200" r="192" fill="#777"/><text x="200" y="120" text-anchor="middle" fill="#fff" font-size="18" font-family="Rubik,sans-serif">No prizes available</text>';
+    return;
+  }
+  const seg = 360 / n, R = 188;
+  const pt = a => [200 + R * Math.sin(a * Math.PI / 180), 200 - R * Math.cos(a * Math.PI / 180)];
+  let h = '<circle cx="200" cy="200" r="198" fill="#0d0418" stroke="#ff2e88" stroke-width="3"/>';
+  wheelItems.forEach((p, i) => {
+    const c = col(p.color, i), a0 = i * seg, [x0, y0] = pt(a0), [x1, y1] = pt(a0 + seg);
+    h += n === 1 ? `<circle cx="200" cy="200" r="${R}" fill="${c}"/>`
+      : `<path d="M200 200L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${seg > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+    const name = p.name.length > 22 ? p.name.slice(0, 21) + '…' : p.name;
+    const fs = Math.max(10, Math.min(n > 8 ? 13 : 16, 130 / (name.length * 0.6))).toFixed(1);
+    const mid = a0 + seg / 2, left = mid > 180;
+    h += `<text transform="rotate(${left ? mid + 90 : mid - 90} 200 200)" x="${left ? 26 : 374}" y="200" text-anchor="${left ? 'start' : 'end'}" dominant-baseline="central" fill="${txtCol(c)}" font-size="${fs}" font-weight="800" font-family="Rubik,sans-serif">${esc(name)}</text>`;
+  });
+  for (let i = 0; i < 24; i++) { const a = i * 15 * Math.PI / 180; h += `<circle cx="${(200 + 194 * Math.sin(a)).toFixed(1)}" cy="${(200 - 194 * Math.cos(a)).toFixed(1)}" r="3.5" fill="#19e3d1"/>`; }
+  g.innerHTML = h;
+}
+
+function spin() {
+  if (spinning || !store) return;
+  if (today() !== curDay) { store.sub(); drawWheel(); }
+  const items = wheelItems;
+  if (!items.length) { msg('All prizes are gone for today.'); return; }
+  const tot = items.reduce((s, p) => s + Number(p.weight), 0);
+  let r = Math.random() * tot, i = 0;
+  for (; i < items.length - 1; i++) { r -= Number(items[i].weight); if (r < 0) break; }
+  const prize = items[i], seg = 360 / items.length;
+  const target = -(i * seg + seg / 2 + (Math.random() - .5) * seg * .7);
+  rot += 360 * 6 + (((target - rot) % 360) + 360) % 360;
+  spinning = true; updateLeft(); msg('');
+  store.addSpin({id: uid(), date: curDay, time: new Date().toLocaleTimeString('en-PH', {hour:'numeric', minute:'2-digit'}), ts: Date.now(), prizeId: prize.id, prize: prize.name});
+  $('rotor').style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => {
+    spinning = false; showWin(prize);
+    if (pending) { pending = false; refresh(); }
+    updateLeft();
+  }, reduced ? 300 : 5200);
+}
+
+function showWin(p) {
+  $('winFor').textContent = 'You won!';
+  $('winName').textContent = p.name;
+  $('winNote').textContent = 'Hand the prize to the customer.';
+  $('winBox').hidden = false;
+  $('winOk').focus();
+  if (!reduced) for (let k = 0; k < 70; k++) {
+    const d = document.createElement('div'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = COLORS[k % COLORS.length];
+    d.style.animationDelay = Math.random() * .6 + 's';
+    document.body.append(d); setTimeout(() => d.remove(), 3000);
+  }
+}
+const closeWin = () => { $('winBox').hidden = true; };
+
+function updateLeft() {
+  $('hub').disabled = spinning || !store || !wheelItems.length;
+}
+
+function renderOdds() {
+  const tot = wheelItems.reduce((s, p) => s + Number(p.weight), 0) || 1;
+  const out = prizes.filter(p => !wheelItems.includes(p) && Number(p.weight) > 0);
+  $('odds').innerHTML = !prizes.length ? '<li class="muted">No prizes yet. Add them in Settings.</li>'
+    : [...wheelItems].sort((a, b) => b.weight - a.weight).map(p => {
+        const pc = Number(p.weight) / tot * 100, c = col(p.color), rem = remaining(p);
+        return `<li><span class="dot" style="background:${c};color:${c}"></span><span class="nm">${esc(p.name)}</span><span class="pc">${pc < 1 ? pc.toFixed(1) : Math.round(pc)}%</span><span class="tr"><i style="width:${pc}%;background:${c}"></i></span>${rem === Infinity ? '' : `<span class="st">Only ${rem} left today</span>`}</li>`;
+      }).join('')
+      + out.map(p => `<li class="out"><span class="dot" style="background:#777"></span><span class="nm">${esc(p.name)}</span><span class="pc">0%</span><span class="st">Sold out for today</span></li>`).join('');
+}
+
+/* ---------- render ---------- */
+function refresh() {
+  $('shopName').textContent = cfg.shop || 'Spin & Win';
+  $('rule').textContent = `Spend ${peso(cfg.min)} or more today = 1 free spin!`;
+  if (spinning) pending = true; else { drawWheel(); renderOdds(); }
+  updateLeft();
+  const rec = [...spinsToday].sort((a, b) => b.ts - a.ts).slice(0, 5);
+  $('recent').innerHTML = rec.length
+    ? `<li class="muted"><span>Today: ${spinsToday.length} ${spinsToday.length === 1 ? 'spin' : 'spins'}</span></li>` + rec.map(s => `<li><span>${esc(s.time)}</span><b>${esc(s.prize)}</b></li>`).join('')
+    : '<li class="muted">No spins yet today.</li>';
+  if (view === 'setup') renderSetup();
+}
+
+function renderSetup() {
+  if (!document.activeElement?.closest('#setup .card:first-child')) {
+    $('fShop').value = cfg.shop || ''; $('fMin').value = cfg.min; $('fPin').value = cfg.pin || '';
+  }
+  if (document.activeElement?.closest('#plist')) return;
+  const tot = prizes.reduce((s, p) => s + (Number(p.weight) || 0), 0) || 1;
+  $('plist').innerHTML = prizes.length ? prizes.map((p, i) => {
+    const rem = remaining(p);
+    return `<div class="prow" data-id="${esc(p.id)}">
+      <input type="color" class="cl" value="${col(p.color, i)}" aria-label="Kulay">
+      <label class="nm">Prize<input class="pn" value="${esc(p.name)}"></label>
+      <label class="wl">Chance<input class="wt" type="number" min="0" inputmode="numeric" value="${esc(p.weight)}"></label>
+      <label>Stock/day<input class="st" type="number" min="0" inputmode="numeric" placeholder="∞" value="${esc(p.stock ?? '')}"></label>
+      <button class="del" type="button">Delete</button>
+      <div class="info">${Math.round((Number(p.weight) || 0) / tot * 100)}% chance · ${rem === Infinity ? 'no limit' : rem + ' left today'}</div>
+    </div>`;
+  }).join('') : '<p class="muted">No prizes yet. Add one below.</p>';
+}
+
+function renderLog() {
+  const rows = [...logRows].sort((a, b) => a.ts - b.ts);
+  const sum = {};
+  rows.forEach(s => { sum[s.prize] = (sum[s.prize] || 0) + 1; });
+  const ent = Object.entries(sum).sort((a, b) => b[1] - a[1]), mx = ent[0]?.[1] || 1;
+  $('logSum').textContent = rows.length ? `${rows.length} ${rows.length === 1 ? 'spin' : 'spins'} on this day` : 'No spins on this date.';
+  $('bars').innerHTML = ent.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${v / mx * 100}%"></i><b>${v}</b></div>`).join('');
+  $('logBody').innerHTML = rows.map(s => `<tr><td>${esc(s.time)}</td><td><b>${esc(s.prize)}</b></td></tr>`).join('');
+}
+
+/* ---------- views ---------- */
+function show(v) {
+  if (spinning) return;
+  view = v;
+  for (const [k, b] of [['play', 'tPlay'], ['log', 'tLog'], ['setup', 'tSetup']]) { $(k).hidden = k !== v; $(b).setAttribute('aria-current', k === v); }
+  if (v === 'setup') renderSetup();
+  if (v === 'log') renderLog();
+}
+$('tPlay').onclick = () => show('play');
+$('tLog').onclick = () => show('log');
+$('tSetup').onclick = () => {
+  if (!cfg.pin || unlocked) return show('setup');
+  $('pinIn').value = ''; $('pinMsg').textContent = ''; $('pinBox').hidden = false; $('pinIn').focus();
+};
+$('pinForm').onsubmit = e => {
+  e.preventDefault();
+  if ($('pinIn').value === String(cfg.pin)) { unlocked = true; $('pinBox').hidden = true; show('setup'); }
+  else $('pinMsg').textContent = 'Wrong PIN.';
+};
+$('pinNo').onclick = () => { $('pinBox').hidden = true; };
+
+/* ---------- play controls ---------- */
+$('hub').onclick = spin;
+$('winOk').onclick = closeWin;
+
+/* ---------- settings controls ---------- */
+$('saveCfg').onclick = () => {
+  const c = {shop: $('fShop').value.trim() || 'Spin & Win', min: Math.max(1, parseFloat($('fMin').value) || 500), mode: 'one', pin: $('fPin').value.trim()};
+  store.saveCfg(c); unlocked = true;
+  $('cfgMsg').textContent = 'Na-save.'; setTimeout(() => { $('cfgMsg').textContent = ''; }, 2000);
+};
+const readRow = r => {
+  const p = prizes.find(x => x.id === r.dataset.id) || {id: r.dataset.id};
+  const st = r.querySelector('.st').value.trim();
+  return {...p, name: r.querySelector('.pn').value.trim() || 'Prize', color: r.querySelector('.cl').value, weight: Math.max(0, Number(r.querySelector('.wt').value) || 0), stock: st === '' ? '' : Math.max(0, Math.floor(Number(st)))};
+};
+$('plist').addEventListener('change', e => {
+  const r = e.target.closest('.prow'); if (!r) return;
+  const p = readRow(r);
+  prizes = prizes.map(x => x.id === p.id ? p : x);
+  store.savePrize(p);
+});
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (b.dataset.sure) { const id = b.closest('.prow').dataset.id; prizes = prizes.filter(x => x.id !== id); store.delPrize(id); b.blur(); renderSetup(); drawWheel(); }
+  else { b.dataset.sure = 1; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 3000); }
+});
+$('addP').onclick = () => {
+  const p = {id: uid(), name: 'New prize', color: COLORS[prizes.length % COLORS.length], weight: 10, stock: ''};
+  prizes = [...prizes, p]; store.savePrize(p); renderSetup();
+  const inp = $('plist').querySelector(`[data-id="${p.id}"] .pn`); inp?.focus(); inp?.select();
+};
+
+/* ---------- record controls ---------- */
+$('day').value = logDay;
+$('day').onchange = () => { logDay = $('day').value || today(); store?.watchDay(logDay); };
+$('copy').onclick = async () => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = ['Date,Time,Prize', ...[...logRows].sort((a, b) => a.ts - b.ts).map(s => [s.date, s.time, s.prize].map(q).join(','))].join('\n');
+  try { await navigator.clipboard.writeText(csv); $('copy').textContent = 'Copied!'; }
+  catch { $('copy').textContent = 'Could not copy'; }
+  setTimeout(() => { $('copy').textContent = 'Copy (CSV)'; }, 2000);
+};
+
+/* ---------- boot ---------- */
+refresh();
+(async () => {
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch {}
+  store = db ? dbStore(db) : localStore();
+  if (!db) status(window.claude?.use ? 'Offline mode: data is saved on this device only.' : '');
+  store.init();
+})();
+}
+</script>
+</body>
+</html>
